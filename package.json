@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:wifi": "vite --host",
     "build": "vite build",
+    "publicar": "npm run tipos && npm test && npm run build && npx firebase-tools@16 deploy --only hosting,database",
     "test": "vitest run",
     "test:watch": "vitest",
     "tipos": "tsc && tsc -p tsconfig.jogo.json"

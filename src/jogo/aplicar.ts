@@ -258,6 +258,10 @@ function confirmarRevisao(sala: Sala): Sala {
       ...sala.placar,
       [rodada]: { ...placarDaRodada, [time]: placarDaRodada[time] + pontos },
     },
+    acertosPorPessoa: {
+      ...sala.acertosPorPessoa,
+      [turno.representanteId]: (sala.acertosPorPessoa[turno.representanteId] ?? 0) + pontos,
+    },
   };
   if (papeisRestantes(confirmada) > 0) return { ...confirmada, fase: 'preparacao' };
   return { ...confirmada, fase: rodada === 3 ? 'resultado' : 'fimRodada' };
@@ -289,6 +293,7 @@ function partidaZerada() {
     filas: { A: 0, B: 0 },
     turno: null,
     placar: { 1: { A: 0, B: 0 }, 2: { A: 0, B: 0 }, 3: { A: 0, B: 0 } },
+    acertosPorPessoa: {},
   } satisfies Partial<Sala>;
 }
 

@@ -2,6 +2,7 @@ import { aplicar, criarSala, podeAgir } from '../jogo';
 import type { Sala } from '../jogo';
 import { criarEstado } from './estado';
 import { novoCodigo } from './ids';
+import { normalizar } from './normalizar';
 import type { Sincronizacao } from './tipos';
 
 const CHAVE = 'papelitos:sala';
@@ -16,7 +17,7 @@ type Armazem = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export function criarSincronizacaoLocal(armazem: Armazem = localStorage): Sincronizacao {
   function ler(): Sala | null {
     try {
-      return JSON.parse(armazem.getItem(CHAVE) ?? 'null') as Sala | null;
+      return normalizar(JSON.parse(armazem.getItem(CHAVE) ?? 'null') as Sala | null);
     } catch {
       return null;
     }

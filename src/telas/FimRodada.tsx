@@ -2,7 +2,13 @@ import type { Rodada, Sala } from '../jogo';
 import { Botao, Tela } from './pecas';
 import { RODADAS } from './textos';
 
-export function FimRodada({ sala, aoAvancar }: { sala: Sala; aoAvancar: () => void }) {
+export function FimRodada(props: {
+  sala: Sala;
+  anfitriao: boolean;
+  nomeDoAnfitriao: string;
+  aoAvancar: () => void;
+}) {
+  const { sala } = props;
   const pontos = sala.placar[sala.rodada];
   const proxima = (sala.rodada + 1) as Rodada;
   const papeis = Object.keys(sala.papeis).length;
@@ -27,7 +33,13 @@ export function FimRodada({ sala, aoAvancar }: { sala: Sala; aoAvancar: () => vo
         </p>
       </div>
       <div className="rodape">
-        <Botao aoTocar={aoAvancar}>Ir para a rodada {proxima}</Botao>
+        {props.anfitriao ? (
+          <Botao aoTocar={props.aoAvancar}>Ir para a rodada {proxima}</Botao>
+        ) : (
+          <p className="dica" role="status">
+            Aguarde {props.nomeDoAnfitriao} continuar.
+          </p>
+        )}
       </div>
     </Tela>
   );

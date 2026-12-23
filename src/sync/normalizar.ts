@@ -21,6 +21,7 @@ export function normalizar(gravada: Partial<SalaGravada> | null): Sala | null {
     jogadores: sala.jogadores ?? {},
     papeis: sala.papeis ?? {},
     cesta: sala.cesta ?? {},
+    acertosPorPessoa: sala.acertosPorPessoa ?? {},
     turno: normalizarTurno(sala.turno),
     placar: {
       1: placar[1] ?? SEM_PONTOS,

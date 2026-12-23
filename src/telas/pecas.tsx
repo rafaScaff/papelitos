@@ -5,7 +5,8 @@ import { useTrava } from './ganchos';
 type Fundo = 'A' | 'B' | 'neutro' | 'tinta';
 
 /** Cor em toda a largura, com o conteúdo limitado à largura de um celular. */
-export function Tela({ fundo, children }: { fundo: Fundo; children: ReactNode }) {
+export function Tela(props: { fundo: Fundo; classe?: string; children: ReactNode }) {
+  const { fundo, classe = '', children } = props;
   // Sem isto, a tela seguinte a uma lista longa abriria já rolada.
   // As chaves importam: em navegadores novos, scrollTo devolve uma Promise.
   useLayoutEffect(() => {
@@ -13,7 +14,7 @@ export function Tela({ fundo, children }: { fundo: Fundo; children: ReactNode })
   }, []);
   return (
     <div className={`fundo fundo-${fundo}`}>
-      <main className="tela">{children}</main>
+      <main className={`tela ${classe}`}>{children}</main>
     </div>
   );
 }
@@ -82,7 +83,12 @@ export function TextoAjustado(props: {
 }
 
 /** Painel sobre a tela, para escolhas rápidas e confirmações. */
-export function Painel(props: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+export function Painel(props: {
+  titulo: string;
+  fechar?: string;
+  aoFechar: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialogo = ref.current;
@@ -104,7 +110,7 @@ export function Painel(props: { titulo: string; aoFechar: () => void; children: 
         <h2>{props.titulo}</h2>
         {props.children}
         <Botao tipo="texto" aoTocar={props.aoFechar}>
-          Cancelar
+          {props.fechar ?? 'Cancelar'}
         </Botao>
       </div>
     </dialog>

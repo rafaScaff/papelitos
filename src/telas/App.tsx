@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { enviouPapeis } from '../jogo';
+import { aparelhoDoTurno, enviouPapeis, representanteDaVez } from '../jogo';
 import type { Acao, Sala as EstadoSala } from '../jogo';
 import { novoId } from '../sync/ids';
 import type { Sincronizacao } from '../sync';
@@ -16,6 +16,7 @@ import { Recado } from './Recado';
 import { Resultado } from './Resultado';
 import { Revisao } from './Revisao';
 import { Sala } from './Sala';
+import { nomeDoAnfitriao } from './textos';
 import { Turno } from './Turno';
 
 export function App({ sync }: { sync: Sincronizacao }) {
@@ -36,7 +37,9 @@ export function App({ sync }: { sync: Sincronizacao }) {
     }
     if (situacao === 'abrindo') return <Recado titulo="Abrindo…" />;
     if (sala) {
-      return sala.anfitriaoUid === sync.uid() || sala.fase === 'sala' ? (
+      const joga =
+        sala.anfitriaoUid === sync.uid() || sala.fase === 'sala' || sala.config.modo === 'cadaUm';
+      return joga ? (
         <Partida key={sala.codigo} sync={sync} sala={sala} />
       ) : (
         <Convidado sync={sync} sala={sala} />
@@ -86,7 +89,7 @@ function SemConexao() {
   );
 }
 
-/** Outros celulares, depois que o jogo começa. */
+/** Outros celulares, depois que o jogo começa no modo de um celular só. */
 function Convidado({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
   const sair = { texto: 'Sair da sala', aoTocar: sync.sair };
   const participa = Object.values(sala.jogadores).some((j) => j.aparelhoUid === sync.uid());
@@ -99,7 +102,10 @@ function Convidado({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
   );
 }
 
-/** A sala, para todos, e a partida no celular do anfitrião. */
+/** Guarda na aba qual turno o anfitrião assumiu, para resistir a uma página recarregada. */
+const CHAVE_ASSUMIDO = 'papelitos:turnoAssumido';
+
+/** A sala, para todos, e a partida: no celular do anfitrião ou em todos, conforme o modo. */
 function Partida({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
   const uid = sync.uid();
   const anfitriao = sala.anfitriaoUid === uid;
@@ -112,6 +118,18 @@ function Partida({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
   const [revisando, setRevisando] = useState(false);
   const [encerrando, setEncerrando] = useState(false);
   const pedirFim = () => setEncerrando(true);
+
+  /** Muda a cada turno, então uma confirmação nunca vale para a pessoa seguinte. */
+  const turnoId = `${sala.codigo}:${sala.rodada}:${sala.filas.A}:${sala.filas.B}`;
+  const [confirmado, setConfirmado] = useState('');
+  const [assumido, setAssumido] = useState(() => sessionStorage.getItem(CHAVE_ASSUMIDO) ?? '');
+  const assumir = () => {
+    sessionStorage.setItem(CHAVE_ASSUMIDO, turnoId);
+    setAssumido(turnoId);
+  };
+  const minhaVez = aparelhoDoTurno(sala) === uid || (anfitriao && assumido === turnoId);
+  const encerrarTurno = useCallback(() => agir({ tipo: 'encerrarTurno' }), [agir]);
+  const papel = { anfitriao, nomeDoAnfitriao: nomeDoAnfitriao(sala) };
 
   /** Convidado que ainda não enviou os papéis vai direto escrever. */
   const obrigatorio = !anfitriao && !enviouPapeis(sala, uid);
@@ -136,6 +154,76 @@ function Partida({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
     );
     // Dois pedidos seguidos com o mesmo nome: o segundo é recusado, mas o nome já vale.
     return aceito || atual()?.nome === nome;
+  };
+
+  const turno = () => (
+    <Turno
+      sala={sala}
+      agora={sync.agora}
+      agir={agir}
+      textoRevisar={anfitriao ? 'Revisar acertos' : 'Ver acertos'}
+      aoRevisar={() => setRevisando(true)}
+    />
+  );
+
+  const botoesDaPreparacao = () => {
+    const nome = sala.jogadores[representanteDaVez(sala) ?? '']?.nome ?? '';
+    const pessoasAqui = Object.values(sala.jogadores).filter((j) => j.aparelhoUid === uid).length;
+    const perguntar =
+      sala.config.modo === 'cadaUm' &&
+      confirmado !== turnoId &&
+      assumido !== turnoId &&
+      pessoasAqui > 1;
+    const sair = anfitriao ? (
+      <Botao tipo="texto" aoTocar={pedirFim}>
+        Encerrar sala
+      </Botao>
+    ) : (
+      <Botao tipo="texto" aoTocar={sync.sair}>
+        Sair da sala
+      </Botao>
+    );
+    if (!minhaVez) {
+      return (
+        <>
+          <p className="espera" role="status">
+            Aguarde {nome} começar.
+          </p>
+          {anfitriao && (
+            <Botao tipo="contorno" aoTocar={assumir}>
+              {nome} vai jogar neste celular
+            </Botao>
+          )}
+          {sair}
+        </>
+      );
+    }
+    if (perguntar) {
+      return (
+        <>
+          <p className="espera">Você é {nome}? Se não for, entregue o celular.</p>
+          <Botao key="confirmar" grande aoTocar={() => setConfirmado(turnoId)}>
+            Sim, sou eu
+          </Botao>
+          {sair}
+        </>
+      );
+    }
+    return (
+      <>
+        <Botao
+          key="comecar"
+          grande
+          aoTocar={() => {
+            setRevisando(false);
+            agir({ tipo: 'comecarTurno' });
+          }}
+        >
+          Começar
+        </Botao>
+        {sair}
+      </>
+    );
   };
 
   const tela = () => {
@@ -174,39 +262,40 @@ function Partida({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
         );
       case 'preparacao':
         return (
-          <Preparacao
-            sala={sala}
-            aoComecar={() => {
-              setRevisando(false);
-              agir({ tipo: 'comecarTurno' });
-            }}
-            aoEncerrar={pedirFim}
-          />
+          <Preparacao key={turnoId} sala={sala}>
+            {botoesDaPreparacao()}
+          </Preparacao>
         );
       case 'turno':
+        return minhaVez ? turno() : (
+          <Demais
+            sala={sala}
+            agora={sync.agora}
+            aoVencer={anfitriao ? encerrarTurno : undefined}
+          />
+        );
       case 'revisao':
-        return sala.fase === 'revisao' && revisando ? (
+        // Quem deu as dicas passa antes por "Tempo!", para um toque atrasado não anular um ponto.
+        return minhaVez && !revisando ? turno() : (
           <Revisao
+            {...papel}
             sala={sala}
             agir={agir}
             aoConfirmar={() => agir({ tipo: 'confirmarRevisao' })}
           />
-        ) : (
-          <Turno
-            sala={sala}
-            agora={sync.agora}
-            agir={agir}
-            aoRevisar={() => setRevisando(true)}
-          />
         );
       case 'fimRodada':
-        return <FimRodada sala={sala} aoAvancar={() => agir({ tipo: 'avancarRodada' })} />;
+        return (
+          <FimRodada {...papel} sala={sala} aoAvancar={() => agir({ tipo: 'avancarRodada' })} />
+        );
       case 'resultado':
         return (
           <Resultado
+            {...papel}
             sala={sala}
             aoJogarDeNovo={() => agir({ tipo: 'jogarDeNovo' })}
             aoEncerrar={pedirFim}
+            aoSair={sync.sair}
           />
         );
     }

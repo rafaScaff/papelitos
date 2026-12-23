@@ -19,11 +19,10 @@ export function podeAgir(sala: Sala, uid: string, acao: Acao): boolean {
       return sala.jogadores[acao.jogadorId]?.aparelhoUid === uid;
     case 'remover':
       return anfitriao || sala.jogadores[acao.jogadorId]?.aparelhoUid === uid;
+    // O anfitrião pode assumir o turno, para o caso de o representante ficar sem celular.
     case 'comecarTurno':
     case 'acertar':
     case 'pular':
-      return aparelhoDoTurno(sala) === uid;
-    // O anfitrião também encerra, para o caso de o representante perder a conexão.
     case 'encerrarTurno':
       return anfitriao || aparelhoDoTurno(sala) === uid;
     case 'mover':

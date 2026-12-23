@@ -6,9 +6,12 @@ import { nomeDoTime, outroTime, plural } from './textos';
 export function Revisao(props: {
   sala: Sala;
   agir: (acao: Acao) => void;
+  /** Só o anfitrião anula e confirma. Os outros acompanham a lista. */
+  anfitriao: boolean;
+  nomeDoAnfitriao: string;
   aoConfirmar: () => void;
 }) {
-  const { sala } = props;
+  const { sala, anfitriao } = props;
   const acertos = acertosDoTurno(sala);
   const validos = acertos.filter((acerto) => acerto.valido).length;
   const nome = sala.jogadores[sala.turno!.representanteId]?.nome;
@@ -18,8 +21,10 @@ export function Revisao(props: {
         <>
           <h1>Valeu tudo, {nomeDoTime(outroTime(sala.timeDaVez))}?</h1>
           <p className="dica revisao-dica">
-            Estes são os acertos de {nome}. Toque em um papel para anular o ponto e devolvê-lo à
-            cesta.
+            Estes são os acertos de {nome}.{' '}
+            {anfitriao
+              ? 'Toque em um papel para anular o ponto e devolvê-lo à cesta.'
+              : `Se algum não valeu, avise ${props.nomeDoAnfitriao}.`}
           </p>
         </>
       ) : (
@@ -34,6 +39,7 @@ export function Revisao(props: {
             key={papelId}
             type="button"
             aria-pressed={valido}
+            disabled={!anfitriao}
             onClick={() => props.agir({ tipo: 'marcarAcerto', papelId, valido: !valido })}
           >
             <span>{texto}</span>
@@ -42,10 +48,15 @@ export function Revisao(props: {
         ))}
       </div>
       <div className="rodape rodape-fixo">
-        <p className="dica">Só o anfitrião confirma.</p>
-        <Botao aoTocar={props.aoConfirmar}>
-          {acertos.length > 0 ? `Confirmar ${plural(validos, 'ponto', 'pontos')}` : 'Continuar'}
-        </Botao>
+        {anfitriao ? (
+          <Botao aoTocar={props.aoConfirmar}>
+            {acertos.length > 0 ? `Confirmar ${plural(validos, 'ponto', 'pontos')}` : 'Continuar'}
+          </Botao>
+        ) : (
+          <p className="dica" role="status">
+            Aguarde {props.nomeDoAnfitriao} confirmar.
+          </p>
+        )}
       </div>
     </Tela>
   );

@@ -49,6 +49,7 @@
         "cesta": { "$id": { ".validate": "newData.val() === true" } },
         "filas": { "$time": { ".validate": "newData.isNumber()" } },
         "placar": { "$rodada": { "$time": { ".validate": "newData.isNumber()" } } },
+        "acertosPorPessoa": { "$id": { ".validate": "newData.isNumber()" } },
         "turno": {
           "representanteId": { ".validate": "newData.isString() && newData.val().length <= 128" },
           "terminaEm": { ".validate": "newData.isNumber()" },

@@ -99,6 +99,21 @@ export function placarTotal(sala: Sala): Pontos {
   return { A: r1.A + r2.A + r3.A, B: r1.B + r2.B + r3.B };
 }
 
+/** Todos os jogadores, de quem teve mais acertos para quem teve menos. Empates dividem a posição. */
+export function ranking(sala: Sala): { jogadorId: string; acertos: number; posicao: number }[] {
+  const acertosDe = (id: string) => sala.acertosPorPessoa[id] ?? 0;
+  const { jogadores } = sala;
+  const ids = Object.keys(jogadores).sort(
+    (a, b) =>
+      acertosDe(b) - acertosDe(a) || jogadores[a]!.nome.localeCompare(jogadores[b]!.nome, 'pt-BR'),
+  );
+  return ids.map((jogadorId) => ({
+    jogadorId,
+    acertos: acertosDe(jogadorId),
+    posicao: 1 + ids.filter((id) => acertosDe(id) > acertosDe(jogadorId)).length,
+  }));
+}
+
 /** null enquanto o jogo não terminou. */
 export function vencedor(sala: Sala): Time | 'empate' | null {
   if (sala.fase !== 'resultado') return null;

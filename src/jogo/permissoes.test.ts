@@ -48,7 +48,8 @@ describe('permissões', () => {
     const cadaUm: Sala = { ...umCelular, timeDaVez: 'A', config: { ...umCelular.config, modo: 'cadaUm' } };
     expect(podeAgir(cadaUm, 'a1', comecar)).toBe(true);
     expect(podeAgir(cadaUm, 'a2', comecar)).toBe(false);
-    expect(podeAgir(cadaUm, 'aparelho', comecar)).toBe(false);
+    // O anfitrião pode assumir o turno de quem ficou sem celular.
+    expect(podeAgir(cadaUm, 'aparelho', comecar)).toBe(true);
     expect(podeAgir(cadaUm, 'aparelho', { tipo: 'encerrarTurno' })).toBe(true);
   });
 });

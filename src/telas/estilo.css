@@ -379,10 +379,6 @@ button:disabled {
   background: #ffffff;
   text-align: left;
 }
-.modos button:disabled {
-  border-color: transparent;
-  background: transparent;
-}
 .modos button[aria-pressed='true'] {
   border-color: var(--time-b);
 }
@@ -396,6 +392,41 @@ button:disabled {
   font-size: 16px;
   line-height: 21px;
   color: var(--secundario);
+}
+
+/* Tudo precisa caber sem rolar, já descontada a barra do navegador. */
+.config {
+  padding-top: 12px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.config h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+  line-height: 32px;
+}
+.config .linha-config {
+  min-height: 50px;
+}
+.config .titulo-modos {
+  margin: 14px 0 8px;
+}
+.config .modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.config .modos button {
+  padding: 8px 10px;
+}
+.config .modos strong {
+  font-size: 18px;
+}
+/* Em celulares muito baixos, o botão continua à vista. */
+.config .rodape {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  margin-bottom: -12px;
+  background: var(--neutro);
 }
 
 /* ---------- 3. Sala ---------- */
@@ -575,6 +606,13 @@ button:disabled {
   font-size: inherit;
   letter-spacing: -0.03em;
   padding: 2px 0 6px;
+}
+
+.espera {
+  text-align: center;
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 500;
 }
 
 /* ---------- 6. Turno ---------- */
@@ -807,6 +845,45 @@ tfoot td {
 }
 tfoot th {
   font-size: 22px;
+}
+
+.ranking {
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+  background: #ffffff;
+  font-size: 20px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.ranking li + li {
+  border-top: 1px solid var(--claro-1);
+}
+.ranking-posicao {
+  width: 34px;
+  color: var(--secundario);
+}
+.ranking-nome {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ranking-time {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.ranking strong {
+  min-width: 30px;
+  text-align: right;
+  font-size: 24px;
 }
 
 /* ---------- Painel ---------- */

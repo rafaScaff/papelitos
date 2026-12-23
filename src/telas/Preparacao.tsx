@@ -1,14 +1,15 @@
+import type { ReactNode } from 'react';
 import { papeisRestantes, representanteDaVez } from '../jogo';
 import type { Sala } from '../jogo';
-import { Botao, Tela, TextoAjustado } from './pecas';
+import { Tela, TextoAjustado } from './pecas';
 import { nomeDoTime, plural, RODADAS } from './textos';
 
 const alturaDoNome = () => window.innerHeight * (window.innerHeight > 700 ? 0.26 : 0.16);
 
 export function Preparacao(props: {
   sala: Sala;
-  aoComecar: () => void;
-  aoEncerrar: () => void;
+  /** Botões do rodapé, que mudam conforme o aparelho. */
+  children: ReactNode;
 }) {
   const { sala } = props;
   const nome = sala.jogadores[representanteDaVez(sala) ?? '']?.nome ?? '';
@@ -33,14 +34,7 @@ export function Preparacao(props: {
           {rodada.regra} Você tem {segundos} segundos e pode pular 1 papel.
         </p>
       </div>
-      <div className="rodape">
-        <Botao grande aoTocar={props.aoComecar}>
-          Começar
-        </Botao>
-        <Botao tipo="texto" aoTocar={props.aoEncerrar}>
-          Encerrar sala
-        </Botao>
-      </div>
+      <div className="rodape">{props.children}</div>
     </Tela>
   );
 }

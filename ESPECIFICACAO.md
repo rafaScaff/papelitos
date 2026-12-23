@@ -62,6 +62,8 @@ Itens marcados com **[suposição]** não foram confirmados pelo dono do projeto
 ### Vencedor
 Vence a maior soma das 3 rodadas. Pode haver empate.
 
+O **ranking** mostra quantos acertos confirmados o time fez enquanto cada pessoa dava as dicas, somando as 3 rodadas. O app não sabe quem adivinhou. Empates dividem a posição.
+
 ### Configurações
 
 | Item | Padrão | Faixa | Passo |
@@ -93,7 +95,7 @@ Os padrões de 30 caracteres e do modo de jogo, além das faixas e dos passos, s
 
 **Um celular só:** o aparelho do anfitrião passa de mão em mão e mostra as telas 5, 6, 8, 9 e 10. Os outros celulares mostram apenas "Acompanhe no celular do anfitrião" **[suposição]**.
 
-**Cada um no seu:** o turno aparece no aparelho do representante, e os demais mostram a tela 7. Se o representante não tem celular, o turno aparece no aparelho em que ele foi cadastrado **[suposição]**. Quando um aparelho é usado por mais de uma pessoa, ele pergunta "Você é a Ana?" e só mostra Começar depois da confirmação.
+**Cada um no seu:** o turno aparece no aparelho do representante, e os demais mostram a tela 7. Se o representante não tem celular, o turno aparece no aparelho em que ele foi cadastrado **[suposição]**. Quando um aparelho é usado por mais de uma pessoa, ele pergunta "Você é Ana?" e só mostra Começar depois da confirmação. Se alguém ficar sem celular no meio da partida, o anfitrião pode assumir aquele turno no próprio aparelho. Todos veem as telas 5, 8, 9 e 10, mas só o anfitrião avança.
 
 ## 4. Telas
 
@@ -110,7 +112,7 @@ Protótipo: https://claude.ai/artifact/32xELEF5fZYNYq5uiWSxwA (privado do dono).
 | 7 | Turno, demais | `Demais` | Cronômetro, papéis restantes. **Nunca mostra a palavra** |
 | 8 | Revisão | `Revisao` | Acertos do turno, com opção de anular |
 | 9 | Fim da rodada | `FimRodada` | Placar da rodada e regra da próxima |
-| 10 | Resultado | `Resultado` | Pontos por rodada, total, vencedor ou empate |
+| 10 | Resultado | `Resultado` | Pontos por rodada, total, vencedor ou empate, e botão para o ranking |
 
 O protótipo mostra só a rodada 1 e turnos do Time A. Diferenças a implementar:
 - Turnos do Time B usam fundo azul `#2447C9` e texto branco.
@@ -186,6 +188,7 @@ type Sala = {
     acertos: Record<string, { ordem: number; valido: boolean }>;
   };
   placar: Record<'1' | '2' | '3', { A: number; B: number }>;
+  acertosPorPessoa: Record<string, number>;
 };
 ```
 

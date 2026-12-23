@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { papeisRestantes } from '../jogo';
 import type { Sala } from '../jogo';
 import { useSegundos } from './ganchos';
@@ -5,9 +6,19 @@ import { Tela } from './pecas';
 import { nomeDoTime, plural, RODADAS } from './textos';
 
 /** Nunca mostra a palavra nem o placar. */
-export function Demais({ sala, agora }: { sala: Sala; agora: () => number }) {
+export function Demais(props: {
+  sala: Sala;
+  agora: () => number;
+  /** Só no anfitrião, que encerra o turno se o celular do representante cair. */
+  aoVencer?: () => void;
+}) {
+  const { sala, aoVencer } = props;
   const turno = sala.turno!;
-  const segundos = useSegundos(turno.terminaEm, agora);
+  const segundos = useSegundos(turno.terminaEm, props.agora);
+  const venceu = segundos === 0;
+  useEffect(() => {
+    if (venceu) aoVencer?.();
+  }, [venceu, aoVencer]);
   const restantes = papeisRestantes(sala);
   return (
     <Tela fundo={sala.timeDaVez}>

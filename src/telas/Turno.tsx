@@ -14,6 +14,7 @@ export function Turno(props: {
   sala: Sala;
   agora: () => number;
   agir: (acao: Acao) => void;
+  textoRevisar: string;
   aoRevisar: () => void;
 }) {
   const { sala, agir } = props;
@@ -79,7 +80,7 @@ export function Turno(props: {
             className="botao botao-principal botao-acertou"
             onClick={() => travar(props.aoRevisar)}
           >
-            Revisar acertos
+            {props.textoRevisar}
           </button>
         )}
       </div>

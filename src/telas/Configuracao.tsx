@@ -4,14 +4,8 @@ import type { Config } from '../jogo';
 import { Botao, Tela } from './pecas';
 
 const MODOS = [
-  {
-    modo: 'umCelular',
-    titulo: 'Um celular só',
-    texto: 'O aparelho passa de mão em mão.',
-    pronto: true,
-  },
-  // A etapa 4 implementa este modo e tira a trava.
-  { modo: 'cadaUm', titulo: 'Cada um no seu', texto: 'Chega na próxima etapa.', pronto: false },
+  { modo: 'umCelular', titulo: 'Um celular só', texto: 'Passa de mão em mão.' },
+  { modo: 'cadaUm', titulo: 'Vários celulares', texto: 'Cada um joga no seu.' },
 ] as const;
 
 function Linha(props: {
@@ -67,7 +61,7 @@ export function Configuracao(props: {
   const mudar = (parte: Partial<Config>) => setConfig({ ...config, ...parte });
   const [t1, t2, t3] = config.tempos;
   return (
-    <Tela fundo="neutro">
+    <Tela fundo="neutro" classe="config">
       <button type="button" className="voltar" onClick={props.aoVoltar}>
         Voltar
       </button>
@@ -107,11 +101,10 @@ export function Configuracao(props: {
       />
       <h2 className="titulo-modos">Na hora de jogar</h2>
       <div className="modos">
-        {MODOS.map(({ modo, titulo, texto, pronto }) => (
+        {MODOS.map(({ modo, titulo, texto }) => (
           <button
             key={modo}
             type="button"
-            disabled={!pronto}
             aria-pressed={config.modo === modo}
             onClick={() => mudar({ modo })}
           >
@@ -121,9 +114,11 @@ export function Configuracao(props: {
         ))}
       </div>
       <div className="rodape">
-        <p className="erro" role="alert">
-          {falhou && 'Não deu para abrir a sala. Confira a internet e tente de novo.'}
-        </p>
+        <div role="alert">
+          {falhou && (
+            <p className="erro">Não deu para abrir a sala. Confira a internet e tente de novo.</p>
+          )}
+        </div>
         <Botao desativado={abrindo} aoTocar={() => void abrir()}>
           {abrindo ? 'Abrindo…' : 'Abrir sala'}
         </Botao>

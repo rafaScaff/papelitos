@@ -41,6 +41,8 @@ export type Sala = {
   turno: Turno | null;
   /** Só inclui turnos com a revisão confirmada. */
   placar: Record<Rodada, Pontos>;
+  /** Acertos confirmados nos turnos em que cada pessoa deu as dicas, somando as rodadas. */
+  acertosPorPessoa: Record<string, number>;
 };
 
 export type Acao =

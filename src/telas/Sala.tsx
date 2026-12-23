@@ -3,7 +3,7 @@ import { enviouPapeis, jogadoresDoTime, MINIMO_POR_TIME, podeComecarJogo } from 
 import type { Acao, Sala as EstadoSala, Time } from '../jogo';
 import { Botao, Painel, Tela } from './pecas';
 import { QrCode } from './QrCode';
-import { juntar, nomeDoTime, outroTime, plural } from './textos';
+import { juntar, nomeDoAnfitriao, nomeDoTime, outroTime, plural } from './textos';
 
 const TIMES: Time[] = ['A', 'B'];
 
@@ -35,7 +35,7 @@ export function Sala(props: {
   const jogador = escolhido === null ? undefined : sala.jogadores[escolhido];
   const total = Object.keys(sala.jogadores).length;
   const falta = oQueFalta(sala);
-  const nomeDoAnfitriao = sala.jogadores[sala.anfitriaoUid]?.nome ?? 'o anfitrião';
+  const anfitriaoNome = nomeDoAnfitriao(sala);
   /** Os papéis só podem ser vistos no aparelho em que foram escritos. */
   const desteAparelho = (id: string) => sala.jogadores[id]?.aparelhoUid === uid;
 
@@ -103,7 +103,7 @@ export function Sala(props: {
 
       <div className="rodape">
         <p className="dica" role="status">
-          {falta || (anfitriao ? '' : `Tudo pronto. Aguarde ${nomeDoAnfitriao} começar.`)}
+          {falta || (anfitriao ? '' : `Tudo pronto. Aguarde ${anfitriaoNome} começar.`)}
         </p>
         <Botao tipo="contorno" aoTocar={() => props.aoEscrever(uid)}>
           {sala.jogadores[uid] ? 'Editar meus papéis' : 'Escrever meus papéis'}
