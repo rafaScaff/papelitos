@@ -1,0 +1,862 @@
+:root {
+  --tinta: #16205b;
+  --time-a: #ffc72e;
+  --time-b: #2447c9;
+  --neutro: #e6ecfa;
+  --papel: #ffffff;
+  --margem-papel: #e8487f;
+  --secundario: #4a5288;
+  --claro-1: #c9d6fa;
+  --claro-2: #a9bae8;
+  --interface: 'Gabarito Variable', sans-serif;
+  --escrita: 'Patrick Hand', cursive;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--interface);
+  color: var(--tinta);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 38px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  /* Sem isto, dois toques rápidos dão zoom no iPhone. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--margem-papel);
+  outline-offset: 2px;
+}
+
+/* ---------- Estrutura ---------- */
+
+.fundo {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+.fundo-A {
+  background: var(--time-a);
+}
+.fundo-B {
+  background: var(--time-b);
+  color: #ffffff;
+}
+.fundo-neutro {
+  background: var(--neutro);
+}
+.fundo-tinta {
+  background: var(--tinta);
+  color: #ffffff;
+}
+
+.tela {
+  width: 100%;
+  max-width: 480px;
+  padding: 32px 24px max(32px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.rodape {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.dica {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--secundario);
+}
+
+/* ---------- Botões ---------- */
+
+.botao {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.botao-principal {
+  background: var(--tinta);
+  color: #ffffff;
+}
+.botao-principal:disabled {
+  background: var(--claro-2);
+  color: var(--tinta);
+}
+.fundo-tinta .botao-principal {
+  background: var(--time-a);
+  color: var(--tinta);
+}
+/* Tinta sobre o azul do Time B tem pouco contraste. */
+.fundo-B .botao-principal {
+  background: #ffffff;
+  color: var(--tinta);
+}
+.botao-contorno {
+  min-height: 56px;
+  border: 3px solid currentColor;
+  background: transparent;
+  font-size: 20px;
+}
+.botao-contorno:disabled {
+  border-style: dashed;
+  font-weight: 500;
+}
+.botao-texto {
+  min-height: 48px;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+.botao-grande {
+  min-height: 88px;
+  border-radius: 18px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.voltar,
+.ligacao {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  text-align: left;
+  text-decoration: underline;
+}
+.ligacao {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--time-b);
+}
+
+/* ---------- Papel ---------- */
+
+.bilhete {
+  padding: 22px 22px 24px;
+  background: var(--papel);
+  color: var(--tinta);
+  border-left: 3px solid var(--margem-papel);
+  rotate: -1.5deg;
+}
+.bilhete h2 {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 800;
+}
+.bilhete p {
+  margin-top: 8px;
+  font-size: 19px;
+  line-height: 27px;
+}
+
+.texto-ajustado {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.06;
+}
+
+/* ---------- 1. Início ---------- */
+
+.fundo-tinta .tela {
+  padding-top: 0;
+}
+.enfeite {
+  position: relative;
+  height: min(356px, 42vh);
+  flex-shrink: 0;
+  font-family: var(--escrita);
+  font-size: 30px;
+  line-height: 64px;
+  text-align: center;
+  color: var(--time-b);
+}
+.enfeite div {
+  position: absolute;
+  height: 64px;
+  background: var(--papel);
+}
+.enfeite div:nth-child(1) {
+  left: -44px;
+  top: 9%;
+  width: 210px;
+  rotate: -9deg;
+}
+.enfeite div:nth-child(2) {
+  right: -54px;
+  top: 5%;
+  width: 214px;
+  background: var(--time-a);
+  color: var(--tinta);
+  rotate: 6deg;
+}
+.enfeite div:nth-child(3) {
+  right: -44px;
+  top: 33%;
+  width: 190px;
+  rotate: -5deg;
+}
+.enfeite div:nth-child(4) {
+  left: -36px;
+  top: 39%;
+  width: 216px;
+  background: var(--claro-1);
+  color: var(--tinta);
+  rotate: 4deg;
+}
+.enfeite div:nth-child(5) {
+  left: calc(50% - 125px);
+  top: 65%;
+  width: 250px;
+  height: 76px;
+  line-height: 76px;
+  font-size: 40px;
+  border-left: 3px solid var(--margem-papel);
+  rotate: -2deg;
+}
+.marca {
+  font-size: clamp(56px, 17.4vw, 68px);
+  line-height: 72px;
+  letter-spacing: -2px;
+}
+.inicio-texto {
+  margin-top: 8px;
+  font-size: 19px;
+  line-height: 26px;
+  color: var(--claro-1);
+}
+.inicio-rodape {
+  gap: 20px;
+}
+.codigo label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  color: var(--claro-1);
+}
+.codigo > div {
+  display: flex;
+  gap: 10px;
+}
+.codigo input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 16px;
+  border: 2px solid #8fa3e8;
+  border-radius: 14px;
+  background: var(--tinta);
+  font-size: 22px;
+}
+.codigo input::placeholder {
+  color: var(--claro-2);
+  opacity: 1;
+}
+.codigo button {
+  width: 112px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--tinta);
+  font-size: 20px;
+  font-weight: 700;
+}
+.codigo p:not(:empty) {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--claro-1);
+}
+
+/* ---------- 2. Configuração ---------- */
+
+.linha-config {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--claro-2);
+  font-size: 18px;
+  line-height: 22px;
+}
+.voltar + h1 {
+  margin: 4px 0 12px;
+}
+.linha-config > div {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.linha-config button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+}
+.linha-config button:disabled {
+  background: transparent;
+  color: var(--claro-2);
+}
+.linha-config output {
+  width: 62px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.titulo-modos {
+  margin: 24px 0 10px;
+  font-size: 20px;
+  line-height: 24px;
+}
+.modos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modos button {
+  padding: 13px 16px;
+  border: 3px solid #ffffff;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: left;
+}
+.modos button[aria-pressed='true'] {
+  border-color: var(--time-b);
+}
+.modos strong,
+.modos span {
+  display: block;
+  font-size: 19px;
+  line-height: 24px;
+}
+.modos span {
+  font-size: 16px;
+  line-height: 21px;
+  color: var(--secundario);
+}
+
+/* ---------- 3. Sala ---------- */
+
+.convite {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.qr {
+  width: min(156px, 40vw);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--claro-2);
+  text-align: center;
+  font-size: 15px;
+  color: var(--secundario);
+}
+.convite h1 {
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.convite p {
+  margin-top: 10px;
+  color: var(--secundario);
+}
+.convite strong {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.sala-titulo {
+  margin: 26px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sala-titulo h2 {
+  font-size: 24px;
+  line-height: 28px;
+}
+.sala-titulo button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  background: none;
+  font-size: 17px;
+  font-weight: 500;
+}
+.sala-titulo button:disabled {
+  border-color: var(--claro-2);
+  color: var(--secundario);
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.time {
+  min-height: 100px;
+  padding: 14px 6px 6px;
+  border-radius: 14px;
+}
+.time-A {
+  background: var(--time-a);
+  color: var(--tinta);
+}
+.time-B {
+  background: var(--time-b);
+  color: #ffffff;
+}
+.time h3 {
+  padding: 0 8px;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 800;
+}
+.time button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.time strong,
+.time span {
+  display: block;
+  font-size: 19px;
+  line-height: 23px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.time span {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.times + .dica {
+  margin-top: 10px;
+}
+
+/* ---------- 4. Escrever ---------- */
+
+.escrever {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.escrever label,
+.escrever-nome {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.campo-nome {
+  margin-top: 8px;
+  height: 56px;
+  padding: 0 16px;
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  background: #ffffff;
+  font-size: 21px;
+}
+.escrever h1 {
+  margin: 28px 0 6px;
+}
+.campos {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.campo-papel {
+  width: 100%;
+  height: 58px;
+  padding: 0 16px;
+  border: 0;
+  border-left: 3px solid var(--margem-papel);
+  border-radius: 0;
+  background: var(--papel);
+  color: var(--time-b);
+  font-family: var(--escrita);
+  font-size: 27px;
+}
+.escrever input[aria-invalid='true'] {
+  box-shadow: 0 0 0 2px var(--margem-papel);
+}
+.erro {
+  min-height: 22px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+/* ---------- 5. Preparação ---------- */
+
+.vez {
+  margin: clamp(16px, 8vh, 72px) 0 clamp(20px, 5vh, 48px);
+  font-size: 24px;
+  line-height: 30px;
+}
+.vez h1 {
+  font-size: inherit;
+  letter-spacing: -0.03em;
+  padding: 2px 0 6px;
+}
+
+/* ---------- 6. Turno ---------- */
+
+.turno-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.relogio {
+  font-size: 120px;
+  line-height: 104px;
+  font-weight: 800;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+}
+.turno-meio {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+}
+.papel {
+  width: 100%;
+  min-height: min(250px, 30vh);
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  background: var(--papel);
+  color: var(--time-b);
+  border-left: 3px solid var(--margem-papel);
+  text-align: center;
+  font-family: var(--escrita);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.turno-botoes {
+  margin-top: 0;
+  padding-top: 0;
+  gap: 12px;
+}
+.turno-botoes .botao {
+  border-radius: 18px;
+}
+.turno-botoes .botao-contorno {
+  min-height: 64px;
+}
+.turno-botoes .botao-acertou {
+  min-height: 112px;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+/* ---------- 7. Demais ---------- */
+
+.relogio-gigante {
+  margin-top: clamp(16px, 6vh, 56px);
+  text-align: center;
+  font-size: min(260px, 60vw, 34vh);
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.demais-texto {
+  margin-top: 48px;
+  text-align: center;
+  font-size: 21px;
+  line-height: 28px;
+}
+.demais-texto h1 {
+  margin-bottom: 8px;
+  font-size: 29px;
+  line-height: 36px;
+}
+.demais-restam {
+  text-align: center;
+  font-size: 19px;
+  font-weight: 500;
+}
+.acompanhe {
+  margin: auto 0;
+  text-align: center;
+}
+
+/* ---------- 8. Revisão ---------- */
+
+.revisao-dica {
+  margin: 10px 0 22px;
+  font-size: 18px;
+  line-height: 25px;
+}
+.acertos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acertos button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 16px;
+  border: 0;
+  border-left: 3px solid var(--margem-papel);
+  background: var(--claro-1);
+  text-align: left;
+}
+.acertos button[aria-pressed='true'] {
+  background: var(--papel);
+}
+.acertos span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--escrita);
+  font-size: 27px;
+  line-height: 32px;
+  text-decoration: line-through;
+}
+.acertos [aria-pressed='true'] span {
+  color: var(--time-b);
+  text-decoration: none;
+}
+.acertos strong {
+  flex-shrink: 0;
+  font-size: 17px;
+}
+/* Em listas longas, Confirmar continua à vista. */
+.rodape-fixo {
+  position: sticky;
+  bottom: 0;
+  margin-bottom: -32px;
+  padding: 16px 0 32px;
+  background: var(--neutro);
+}
+
+/* ---------- 9. Fim da rodada ---------- */
+
+.placar {
+  margin: 20px -24px 40px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.placar > div {
+  padding: 24px 24px 28px;
+}
+.placar span {
+  display: block;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.placar strong {
+  display: block;
+  font-size: min(128px, 30vw);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- 10. Resultado ---------- */
+
+.resultado-titulo {
+  margin-top: 16px;
+  font-size: clamp(56px, 19vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -2.5px;
+}
+.resultado-nomes {
+  margin-top: 16px;
+  font-size: 22px;
+  line-height: 28px;
+}
+table {
+  width: 100%;
+  margin-top: 36px;
+  border-collapse: collapse;
+  background: #ffffff;
+  color: var(--tinta);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 13px 12px;
+  text-align: right;
+}
+th {
+  font-weight: 400;
+}
+thead th {
+  font-weight: 700;
+}
+th:first-child {
+  text-align: left;
+}
+thead tr,
+tbody tr:last-child {
+  border-bottom: 2px solid var(--tinta);
+}
+tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--claro-1);
+}
+tfoot {
+  font-size: 34px;
+}
+tfoot th,
+tfoot td {
+  font-weight: 800;
+}
+tfoot th {
+  font-size: 22px;
+}
+
+/* ---------- Painel ---------- */
+
+.painel {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--neutro);
+  color: var(--tinta);
+}
+.painel::backdrop {
+  background: rgb(22 32 91 / 0.6);
+}
+.painel-conteudo {
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.painel h2 {
+  font-size: 26px;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+.painel p {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+/* ---------- Telas baixas ---------- */
+
+@media (max-height: 700px) {
+  .tela {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  .rodape {
+    padding-top: 16px;
+  }
+  .botao-grande {
+    min-height: 72px;
+  }
+  .vez {
+    margin: 12px 0 16px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .bilhete {
+    padding: 14px 18px 16px;
+  }
+  .bilhete p {
+    margin-top: 4px;
+    font-size: 17px;
+    line-height: 23px;
+  }
+  .relogio {
+    font-size: 88px;
+    line-height: 80px;
+  }
+  .papel {
+    padding: 14px 16px;
+  }
+  .turno-botoes .botao-acertou {
+    min-height: 96px;
+  }
+  .rodape-fixo {
+    margin-bottom: -20px;
+    padding-bottom: 20px;
+  }
+  .placar {
+    margin-bottom: 24px;
+  }
+}

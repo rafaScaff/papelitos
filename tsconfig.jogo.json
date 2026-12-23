@@ -1,0 +1,7 @@
+{
+  // As regras são checadas sem os tipos do navegador: usar window ou document em jogo/ vira erro.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022"], "types": [] },
+  "include": ["src/jogo"],
+  "exclude": ["src/jogo/*.test.ts"]
+}

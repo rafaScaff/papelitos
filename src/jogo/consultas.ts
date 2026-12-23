@@ -35,6 +35,32 @@ export function textoValido(sala: Sala, texto: string): boolean {
   return limpo !== '' && contarCaracteres(limpo) <= sala.config.maxCaracteres;
 }
 
+/** Ignora maiúsculas e espaços a mais. Acentos contam: "avó" e "avô" são diferentes. */
+function paraComparar(texto: string): string {
+  return texto.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+}
+
+export function nomeEmUso(sala: Sala, nome: string): boolean {
+  const procurado = paraComparar(nome);
+  return Object.values(sala.jogadores).some((j) => paraComparar(j.nome) === procurado);
+}
+
+/**
+ * Posições dos textos que repetem um anterior da mesma lista. Ignora os que estão em branco.
+ * Serve para os papéis de uma só pessoa: repetições entre pessoas são permitidas e não são avisadas.
+ */
+export function posicoesRepetidas(textos: string[]): number[] {
+  const vistos = new Set<string>();
+  const repetidas: number[] = [];
+  textos.forEach((texto, i) => {
+    const chave = paraComparar(texto);
+    if (chave === '') return;
+    if (vistos.has(chave)) repetidas.push(i);
+    vistos.add(chave);
+  });
+  return repetidas;
+}
+
 export function podeComecarJogo(sala: Sala): boolean {
   return (
     sala.fase === 'sala' &&

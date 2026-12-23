@@ -5,6 +5,7 @@ import {
   enviouPapeis,
   jogadoresDoTime,
   podeComecarJogo,
+  posicoesRepetidas,
 } from './index';
 import { Mesa, mesaPronta } from './apoioTestes';
 
@@ -50,6 +51,17 @@ describe('times', () => {
     expect(mesa.faz(entrar('p1', 'Outra'))).toBe(false);
   });
 
+  it('recusa nome já usado, mesmo com outras maiúsculas ou espaços', () => {
+    const mesa = new Mesa();
+    mesa.faz(entrar('p1', 'Ana Paula'));
+    expect(mesa.faz(entrar('p2', 'Ana Paula'))).toBe(false);
+    expect(mesa.faz(entrar('p2', ' ana  PAULA '))).toBe(false);
+    expect(mesa.faz(entrar('p2', 'Ana'))).toBe(true);
+    // O nome fica livre quando a pessoa sai.
+    mesa.faz({ tipo: 'remover', jogadorId: 'p1' });
+    expect(mesa.faz(entrar('p3', 'Ana Paula'))).toBe(true);
+  });
+
   it('o anfitrião monta times desiguais, e quem é movido vai para o fim da fila', () => {
     const mesa = new Mesa().comPessoas(3, 2);
     mesa.faz({ tipo: 'mover', jogadorId: 'a1', time: 'B' });
@@ -85,6 +97,15 @@ describe('papéis', () => {
     expect(enviar(mesa, [' um ', '1234567890'])).toBe(true);
     expect(enviouPapeis(mesa.sala, 'a1')).toBe(true);
     expect(Object.values(mesa.sala.papeis).map((p) => p.texto)).toEqual(['um', '1234567890']);
+  });
+
+  it('recusa papéis repetidos da mesma pessoa, mas aceita entre pessoas', () => {
+    const mesa = new Mesa({ papeisPorPessoa: 2 }).comPessoas(2, 2);
+    expect(enviar(mesa, ['cadeira', 'cadeira'])).toBe(false);
+    expect(enviar(mesa, ['pão de queijo', ' Pão  de QUEIJO '])).toBe(false);
+    expect(enviar(mesa, ['avó', 'avô'])).toBe(true);
+    expect(mesa.faz({ tipo: 'enviarPapeis', jogadorId: 'b1', textos: ['avó', 'avô'] })).toBe(true);
+    expect(posicoesRepetidas(['a', '', 'A', '', 'b', 'a'])).toEqual([2, 5]);
   });
 
   it('enviar de novo substitui os anteriores', () => {

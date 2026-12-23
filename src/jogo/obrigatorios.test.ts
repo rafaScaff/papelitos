@@ -106,7 +106,8 @@ describe('testes obrigatórios', () => {
   });
 
   it('6. textos iguais contam como papéis independentes', () => {
-    const mesa = new Mesa({ papeisPorPessoa: 2 }).comPessoas(2, 2).todosEnviam(() => 'cadeira');
+    // Uma pessoa não repete os próprios papéis, mas pessoas diferentes podem coincidir.
+    const mesa = new Mesa({ papeisPorPessoa: 1 }).comPessoas(4, 4).todosEnviam(() => 'cadeira');
     mesa.faz({ tipo: 'comecarJogo' });
     expect(papeisRestantes(mesa.sala)).toBe(8);
     const time = mesa.sala.timeDaVez;

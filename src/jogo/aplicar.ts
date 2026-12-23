@@ -1,9 +1,11 @@
 import { ajustarConfig, CONFIG_PADRAO } from './config';
 import {
   jogadoresDoTime,
+  nomeEmUso,
   papeisRestantes,
   podeComecarJogo,
   podePular,
+  posicoesRepetidas,
   representanteDaVez,
   textoValido,
 } from './consultas';
@@ -74,6 +76,7 @@ function entrar(
 ): Sala {
   const nome = dados.nome.trim();
   if (sala.fase !== 'sala' || nome === '' || sala.jogadores[dados.jogadorId]) return sala;
+  if (nomeEmUso(sala, nome)) return sala;
 
   const diferenca = jogadoresDoTime(sala, 'A').length - jogadoresDoTime(sala, 'B').length;
   const time = diferenca === 0 ? sortearTime(sorteio) : diferenca < 0 ? 'A' : 'B';
@@ -121,7 +124,8 @@ function enviarPapeis(sala: Sala, jogadorId: string, textos: string[]): Sala {
     sala.fase !== 'sala' ||
     !sala.jogadores[jogadorId] ||
     textos.length !== sala.config.papeisPorPessoa ||
-    !textos.every((texto) => textoValido(sala, texto))
+    !textos.every((texto) => textoValido(sala, texto)) ||
+    posicoesRepetidas(textos).length > 0
   ) {
     return sala;
   }

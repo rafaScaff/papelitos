@@ -1,0 +1,39 @@
+import { papeisRestantes } from '../jogo';
+import type { Sala } from '../jogo';
+import { useSegundos } from './ganchos';
+import { Tela } from './pecas';
+import { nomeDoTime, plural, RODADAS } from './textos';
+
+/** Nunca mostra a palavra nem o placar. */
+export function Demais({ sala, agora }: { sala: Sala; agora: () => number }) {
+  const turno = sala.turno!;
+  const segundos = useSegundos(turno.terminaEm, agora);
+  const restantes = papeisRestantes(sala);
+  return (
+    <Tela fundo={sala.timeDaVez}>
+      <div className="topo">
+        <span>Rodada {sala.rodada} de 3</span>
+        <span>{RODADAS[sala.rodada].nome}</span>
+      </div>
+      <div className="relogio-gigante" role="timer">
+        {segundos}
+      </div>
+      <div className="demais-texto">
+        <h1>{sala.jogadores[turno.representanteId]?.nome} está dando as dicas</h1>
+        <p>{nomeDoTime(sala.timeDaVez)}, adivinhem em voz alta!</p>
+      </div>
+      <p className="rodape demais-restam">
+        {restantes === 1 ? 'Resta' : 'Restam'} {plural(restantes, 'papel', 'papéis')} na cesta
+      </p>
+    </Tela>
+  );
+}
+
+/** O que os outros celulares mostram fora do turno. */
+export function Acompanhe() {
+  return (
+    <Tela fundo="neutro">
+      <h1 className="acompanhe">Acompanhe no celular do anfitrião</h1>
+    </Tela>
+  );
+}

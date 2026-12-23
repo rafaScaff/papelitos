@@ -25,7 +25,7 @@ Itens marcados com **[suposição]** não foram confirmados pelo dono do projeto
 1. São 2 times, A e B. Quem entra vai para o time menor, com sorteio se houver igualdade. O anfitrião pode sortear todos de novo e mover pessoas como quiser. Quem muda de time vai para o fim da fila.
 2. Cada jogador escreve N papéis (padrão: 5) e envia todos de uma vez, sem deixar nenhum em branco. Exemplo: 6 pessoas geram 30 papéis.
 3. Vale qualquer texto, inclusive nomes próprios e expressões com várias palavras, até o limite de caracteres.
-4. Textos repetidos são papéis separados. **O app não avisa que há repetição**: descobrir isso faz parte do jogo.
+4. Uma pessoa não pode repetir os próprios papéis. Já textos iguais de pessoas diferentes são papéis separados, e **o app não avisa que há repetição**: descobrir isso faz parte do jogo.
 5. Quem está sem celular pode ser adicionado e escrever no aparelho de outra pessoa.
 6. O time que começa a rodada 1 é sorteado.
 
@@ -83,6 +83,7 @@ Os padrões de 30 caracteres e do modo de jogo, além das faixas e dos passos, s
 - Ninguém entra nem sai da partida depois do início.
 - Se o papel na tela for o único da cesta, Pular fica desativado.
 - "Jogar de novo" mantém pessoas, times e configurações, zera o placar, reinicia as filas, pede papéis novos e sorteia de novo quem começa.
+- Não pode haver dois nomes iguais na sala. Na comparação de nomes e de papéis, maiúsculas e espaços a mais não contam, mas acentos contam.
 - Remover alguém da sala apaga os papéis dessa pessoa.
 - O papel na tela ainda conta como "na cesta" até ser acertado.
 
