@@ -1,0 +1,70 @@
+{
+  "rules": {
+    // Tudo que não aparece aqui é negado. Não há leitura em "salas", então ninguém lista salas.
+    "salas": {
+      "$codigo": {
+        // Quem tem o código abre a sala.
+        ".read": "auth != null",
+
+        // 1. Criar: em um código livre, ou parado há mais de 24 horas, e só em nome próprio.
+        // 2. Alterar: sem trocar o anfitrião. Com o jogo em andamento em um celular só,
+        //    apenas o anfitrião altera.
+        // 3. Apagar: só o anfitrião.
+        ".write": "auth != null && (newData.exists() ? (((!data.exists() || data.child('atualizadaEm').val() < now - 86400000) && newData.child('anfitriaoUid').val() === auth.uid) || (data.exists() && newData.child('anfitriaoUid').val() === data.child('anfitriaoUid').val() && (data.child('anfitriaoUid').val() === auth.uid || data.child('fase').val() === 'sala' || data.child('config/modo').val() === 'cadaUm'))) : data.child('anfitriaoUid').val() === auth.uid)",
+
+        ".validate": "$codigo.matches(/^[A-HJ-NP-Z][A-HJ-NP-Z][A-HJ-NP-Z][A-HJ-NP-Z]$/) && newData.hasChildren(['codigo', 'anfitriaoUid', 'fase', 'config', 'rodada', 'timeDaVez', 'filas', 'placar', 'atualizadaEm'])",
+
+        "codigo": { ".validate": "newData.val() === $codigo" },
+        "anfitriaoUid": { ".validate": "newData.isString()" },
+        "atualizadaEm": { ".validate": "newData.val() === now" },
+        "fase": { ".validate": "newData.val().matches(/^(sala|preparacao|turno|revisao|fimRodada|resultado)$/)" },
+        "rodada": { ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3" },
+        "timeDaVez": { ".validate": "newData.val() === 'A' || newData.val() === 'B'" },
+        "config": {
+          "papeisPorPessoa": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+          "maxCaracteres": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 60" },
+          "tempos": { "$i": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 120" } },
+          "modo": { ".validate": "newData.val() === 'umCelular' || newData.val() === 'cadaUm'" },
+          "$outro": { ".validate": false }
+        },
+        "jogadores": {
+          "$id": {
+            ".validate": "newData.hasChildren(['nome', 'time', 'ordem', 'aparelhoUid'])",
+            "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "time": { ".validate": "newData.val() === 'A' || newData.val() === 'B'" },
+            "ordem": { ".validate": "newData.isNumber()" },
+            "aparelhoUid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "papeis": {
+          "$id": {
+            ".validate": "newData.hasChildren(['texto', 'autorId'])",
+            // Emojis contam em dobro aqui, por isso o limite é maior que o da tela.
+            "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+            "autorId": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "cesta": { "$id": { ".validate": "newData.val() === true" } },
+        "filas": { "$time": { ".validate": "newData.isNumber()" } },
+        "placar": { "$rodada": { "$time": { ".validate": "newData.isNumber()" } } },
+        "turno": {
+          "representanteId": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "terminaEm": { ".validate": "newData.isNumber()" },
+          "papelAtualId": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "papelPuladoId": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "acertos": {
+            "$id": {
+              "ordem": { ".validate": "newData.isNumber()" },
+              "valido": { ".validate": "newData.isBoolean()" },
+              "$outro": { ".validate": false }
+            }
+          },
+          "$outro": { ".validate": false }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}

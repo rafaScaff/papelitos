@@ -1,9 +1,10 @@
-import { useCallback, useState, useSyncExternalStore } from 'react';
-import type { Acao } from '../jogo';
-import { novoId } from '../sync';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { enviouPapeis } from '../jogo';
+import type { Acao, Sala as EstadoSala } from '../jogo';
+import { novoId } from '../sync/ids';
 import type { Sincronizacao } from '../sync';
 import { Configuracao } from './Configuracao';
-import { Acompanhe, Demais } from './Demais';
+import { Demais } from './Demais';
 import { Escrever } from './Escrever';
 import { preencherComExemplos } from './exemplos';
 import { FimRodada } from './FimRodada';
@@ -11,51 +12,130 @@ import { useTelaLigada } from './ganchos';
 import { Inicio } from './Inicio';
 import { Botao, Painel } from './pecas';
 import { Preparacao } from './Preparacao';
+import { Recado } from './Recado';
 import { Resultado } from './Resultado';
 import { Revisao } from './Revisao';
 import { Sala } from './Sala';
 import { Turno } from './Turno';
 
 export function App({ sync }: { sync: Sincronizacao }) {
-  const sala = useSyncExternalStore(sync.observar, sync.atual);
-  const agir = useCallback((acao: Acao) => void sync.enviar(acao), [sync]);
-
+  const { situacao, conectado, sala, aviso } = useSyncExternalStore(sync.observar, sync.estado);
   const [configurando, setConfigurando] = useState(false);
+  useTelaLigada(sala !== null && sala.fase !== 'sala');
+
+  const tela = () => {
+    if (situacao === 'falhou') {
+      return (
+        <Recado
+          titulo="Não deu para conectar"
+          botao={{ texto: 'Tentar de novo', aoTocar: () => location.reload() }}
+        >
+          Confira a internet deste aparelho.
+        </Recado>
+      );
+    }
+    if (situacao === 'abrindo') return <Recado titulo="Abrindo…" />;
+    if (sala) {
+      return sala.anfitriaoUid === sync.uid() || sala.fase === 'sala' ? (
+        <Partida key={sala.codigo} sync={sync} sala={sala} />
+      ) : (
+        <Convidado sync={sync} sala={sala} />
+      );
+    }
+    if (configurando) {
+      return (
+        <Configuracao
+          aoVoltar={() => setConfigurando(false)}
+          aoAbrir={async (config) => {
+            const abriu = await sync.criarSala(config);
+            if (abriu) setConfigurando(false);
+            return abriu;
+          }}
+        />
+      );
+    }
+    return (
+      <Inicio
+        key={aviso}
+        aviso={aviso}
+        aoCriar={() => setConfigurando(true)}
+        aoEntrar={sync.abrirSala}
+      />
+    );
+  };
+
+  return (
+    <>
+      {tela()}
+      {!conectado && <SemConexao />}
+    </>
+  );
+}
+
+/** Espera um pouco, porque toda abertura começa desconectada. */
+function SemConexao() {
+  const [visivel, setVisivel] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setVisivel(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="sem-conexao" role="status">
+      {visivel && 'Sem conexão. Tentando de novo…'}
+    </div>
+  );
+}
+
+/** Outros celulares, depois que o jogo começa. */
+function Convidado({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
+  const sair = { texto: 'Sair da sala', aoTocar: sync.sair };
+  const participa = Object.values(sala.jogadores).some((j) => j.aparelhoUid === sync.uid());
+  return participa ? (
+    <Recado titulo="Acompanhe no celular do anfitrião" botao={sair} />
+  ) : (
+    <Recado titulo="O jogo desta sala já começou" botao={sair}>
+      Peça para entrar na próxima partida.
+    </Recado>
+  );
+}
+
+/** A sala, para todos, e a partida no celular do anfitrião. */
+function Partida({ sync, sala }: { sync: Sincronizacao; sala: EstadoSala }) {
+  const uid = sync.uid();
+  const anfitriao = sala.anfitriaoUid === uid;
+  const agir = useCallback((acao: Acao) => void sync.enviar(acao), [sync]);
+  const preencher = useCallback(() => void preencherComExemplos(sync), [sync]);
+
   /** Quem está escrevendo papéis. O id pode ainda não existir na sala. */
-  const [escrevendo, setEscrevendo] = useState<string | null>(null);
+  const [escolhido, setEscolhido] = useState<string | null>(null);
   /** Vira true quando alguém passa da parada em "Tempo!" para a lista de acertos. */
   const [revisando, setRevisando] = useState(false);
   const [encerrando, setEncerrando] = useState(false);
-  useTelaLigada(sala !== null && sala.fase !== 'sala');
-
-  if (!sala) {
-    return configurando ? (
-      <Configuracao
-        aoVoltar={() => setConfigurando(false)}
-        aoAbrir={(config) => {
-          setConfigurando(false);
-          void sync.criarSala(config);
-        }}
-      />
-    ) : (
-      <Inicio aoCriar={() => setConfigurando(true)} />
-    );
-  }
-
   const pedirFim = () => setEncerrando(true);
 
-  const enviarPapeis = async (jogadorId: string, nome: string, textos: string[]) => {
-    if (!sala.jogadores[jogadorId]) {
-      // Recusado se outra pessoa acabou de usar o nome: a tela continua aberta e avisa.
-      const entrou = await sync.enviar({
-        tipo: 'entrar',
-        jogadorId,
-        nome,
-        aparelhoUid: sync.uid,
-      });
-      if (!entrou) return;
-    }
-    if (await sync.enviar({ tipo: 'enviarPapeis', jogadorId, textos })) setEscrevendo(null);
+  /** Convidado que ainda não enviou os papéis vai direto escrever. */
+  const obrigatorio = !anfitriao && !enviouPapeis(sala, uid);
+  const escrevendo = escolhido ?? (obrigatorio ? uid : null);
+
+  const sairDaSala = () => {
+    // Quem já aparece na sala sai da lista, para o jogo não ficar esperando.
+    const meus = Object.entries(sala.jogadores).filter(([, j]) => j.aparelhoUid === uid);
+    void Promise.all(
+      meus.map(([jogadorId]) => sync.enviar({ tipo: 'remover', jogadorId })),
+    ).then(sync.sair);
+  };
+
+  const nomear = async (jogadorId: string, novoNome: string): Promise<boolean> => {
+    const nome = novoNome.trim();
+    const atual = () => sync.estado().sala?.jogadores[jogadorId];
+    if (atual()?.nome === nome) return true;
+    const aceito = await sync.enviar(
+      atual()
+        ? { tipo: 'renomear', jogadorId, nome }
+        : { tipo: 'entrar', jogadorId, nome, aparelhoUid: uid },
+    );
+    // Dois pedidos seguidos com o mesmo nome: o segundo é recusado, mas o nome já vale.
+    return aceito || atual()?.nome === nome;
   };
 
   const tela = () => {
@@ -63,19 +143,33 @@ export function App({ sync }: { sync: Sincronizacao }) {
       case 'sala':
         return escrevendo !== null ? (
           <Escrever
+            key={escrevendo}
             sala={sala}
             jogadorId={escrevendo}
-            aoVoltar={() => setEscrevendo(null)}
-            aoEnviar={(nome, textos) => void enviarPapeis(escrevendo, nome, textos)}
+            voltar={
+              escolhido === null
+                ? { texto: 'Sair da sala', aoTocar: sairDaSala }
+                : { texto: 'Voltar', aoTocar: () => setEscolhido(null) }
+            }
+            aoNomear={(nome) => nomear(escrevendo, nome)}
+            aoEnviar={async (nome, textos) => {
+              if (!(await nomear(escrevendo, nome))) return false;
+              const jogadorId = escrevendo;
+              if (!(await sync.enviar({ tipo: 'enviarPapeis', jogadorId, textos }))) return false;
+              setEscolhido(null);
+              return true;
+            }}
           />
         ) : (
           <Sala
             sala={sala}
-            meuId={sync.uid}
+            uid={uid}
+            convite={sync.convite(sala.codigo)}
             agir={agir}
-            aoEscrever={(id) => setEscrevendo(id ?? novoId())}
-            aoPreencher={() => void preencherComExemplos(sync)}
+            aoEscrever={(id) => setEscolhido(id ?? novoId())}
+            aoPreencher={import.meta.env.DEV ? preencher : undefined}
             aoEncerrar={pedirFim}
+            aoSair={sairDaSala}
           />
         );
       case 'preparacao':
@@ -123,25 +217,20 @@ export function App({ sync }: { sync: Sincronizacao }) {
       {tela()}
       {encerrando && (
         <Painel titulo="Encerrar a sala?" aoFechar={() => setEncerrando(false)}>
-          <p>Os papéis e o placar serão apagados.</p>
-          <Botao
-            aoTocar={() => {
-              setEncerrando(false);
-              setRevisando(false);
-              setEscrevendo(null);
-              void sync.encerrar();
-            }}
-          >
-            Encerrar sala
-          </Botao>
+          <p>Os papéis e o placar serão apagados para todos.</p>
+          <Botao aoTocar={() => void sync.encerrar()}>Encerrar sala</Botao>
         </Painel>
       )}
     </>
   );
 }
 
-/** Aberto com ?demais: mostra em outra aba o que os outros celulares veriam. */
+/** Aberto com ?local&demais: mostra a tela 7 em outra aba, durante um turno. */
 export function Espectador({ sync }: { sync: Sincronizacao }) {
-  const sala = useSyncExternalStore(sync.observar, sync.atual);
-  return sala?.fase === 'turno' ? <Demais sala={sala} agora={sync.agora} /> : <Acompanhe />;
+  const { sala } = useSyncExternalStore(sync.observar, sync.estado);
+  return sala?.fase === 'turno' ? (
+    <Demais sala={sala} agora={sync.agora} />
+  ) : (
+    <Recado titulo="Acompanhe no celular do anfitrião" />
+  );
 }

@@ -38,6 +38,8 @@ export function aplicar(sala: Sala, acao: Acao, contexto: Contexto): Sala {
   switch (acao.tipo) {
     case 'entrar':
       return entrar(sala, acao, sorteio);
+    case 'renomear':
+      return renomear(sala, acao.jogadorId, acao.nome);
     case 'remover':
       return remover(sala, acao.jogadorId);
     case 'mover':
@@ -87,6 +89,14 @@ function entrar(
     aparelhoUid: dados.aparelhoUid,
   };
   return { ...sala, jogadores: { ...sala.jogadores, [dados.jogadorId]: jogador } };
+}
+
+function renomear(sala: Sala, jogadorId: string, novoNome: string): Sala {
+  const jogador = sala.jogadores[jogadorId];
+  const nome = novoNome.trim();
+  if (sala.fase !== 'sala' || !jogador || nome === '' || nome === jogador.nome) return sala;
+  if (nomeEmUso(sala, nome, jogadorId)) return sala;
+  return { ...sala, jogadores: { ...sala.jogadores, [jogadorId]: { ...jogador, nome } } };
 }
 
 function remover(sala: Sala, jogadorId: string): Sala {

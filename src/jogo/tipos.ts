@@ -46,6 +46,7 @@ export type Sala = {
 export type Acao =
   // Sala
   | { tipo: 'entrar'; jogadorId: string; nome: string; aparelhoUid: string }
+  | { tipo: 'renomear'; jogadorId: string; nome: string }
   | { tipo: 'remover'; jogadorId: string }
   | { tipo: 'mover'; jogadorId: string; time: Time }
   | { tipo: 'sortearTimes' }

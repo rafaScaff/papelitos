@@ -19,14 +19,14 @@ it('recarregar a página devolve a mesma sala, e encerrar apaga tudo', async () 
   sync.observar(() => avisos++);
 
   await sync.criarSala(CONFIG_PADRAO);
-  const entrar = { tipo: 'entrar', jogadorId: 'p1', nome: 'Ana', aparelhoUid: sync.uid } as const;
+  const entrar = { tipo: 'entrar', jogadorId: 'p1', nome: 'Ana', aparelhoUid: sync.uid() } as const;
   expect(await sync.enviar(entrar)).toBe(true);
   expect(await sync.enviar(entrar)).toBe(false);
   expect(avisos).toBe(2);
-  expect(criarSincronizacaoLocal(armazem).atual()).toEqual(sync.atual());
+  expect(criarSincronizacaoLocal(armazem).estado().sala).toEqual(sync.estado().sala);
 
   await sync.encerrar();
-  expect(criarSincronizacaoLocal(armazem).atual()).toBeNull();
+  expect(criarSincronizacaoLocal(armazem).estado().sala).toBeNull();
 });
 
 it('o código tem 4 letras, sem I nem O', () => {

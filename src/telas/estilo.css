@@ -379,6 +379,10 @@ button:disabled {
   background: #ffffff;
   text-align: left;
 }
+.modos button:disabled {
+  border-color: transparent;
+  background: transparent;
+}
 .modos button[aria-pressed='true'] {
   border-color: var(--time-b);
 }
@@ -405,7 +409,11 @@ button:disabled {
   width: min(156px, 40vw);
   aspect-ratio: 1;
   flex-shrink: 0;
+  background: #ffffff;
+}
+.qr-vazio {
   padding: 16px;
+  background: none;
   display: grid;
   place-items: center;
   border: 2px dashed var(--claro-2);
@@ -650,9 +658,25 @@ button:disabled {
   font-size: 19px;
   font-weight: 500;
 }
-.acompanhe {
+
+/* ---------- Recados ---------- */
+
+.recado {
   margin: auto 0;
   text-align: center;
+}
+.recado .dica {
+  margin-top: 12px;
+  font-size: 18px;
+}
+.sem-conexao:not(:empty) {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 10px 16px;
+  background: var(--tinta);
+  color: #ffffff;
+  text-align: center;
+  font-size: 16px;
 }
 
 /* ---------- 8. Revisão ---------- */
@@ -816,6 +840,30 @@ tfoot th {
   font-size: 18px;
 }
 
+/* ---------- Telas estreitas ---------- */
+
+@media (max-width: 359px) {
+  .sala-titulo h2 {
+    font-size: 20px;
+  }
+  .sala-titulo button {
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  table {
+    font-size: 17px;
+  }
+  th,
+  td {
+    padding: 12px 8px;
+  }
+}
+.sala-titulo h2,
+.sala-titulo button,
+th {
+  white-space: nowrap;
+}
+
 /* ---------- Telas baixas ---------- */
 
 @media (max-height: 700px) {
@@ -857,6 +905,12 @@ tfoot th {
     padding-bottom: 20px;
   }
   .placar {
-    margin-bottom: 24px;
+    margin: 12px -24px 20px;
+  }
+  .placar > div {
+    padding: 14px 24px 16px;
+  }
+  table {
+    margin-top: 20px;
   }
 }

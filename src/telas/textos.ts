@@ -33,7 +33,8 @@ export const RODADAS: Record<Rodada, TextoRodada> = {
   },
 };
 
-export const nomeDoTime = (time: Time) => `Time ${time}`;
+/** Com espaço que não quebra, para "A" não cair sozinho na linha de baixo. */
+export const nomeDoTime = (time: Time) => `Time\u00a0${time}`;
 export const outroTime = (time: Time): Time => (time === 'A' ? 'B' : 'A');
 
 export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;

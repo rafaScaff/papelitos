@@ -1,4 +1,5 @@
 import { enviouPapeis, textoValido } from '../jogo';
+import { novoId } from '../sync/ids';
 import type { Sincronizacao } from '../sync';
 
 const PESSOAS = ['Ana', 'Bruno', 'Carla', 'Davi', 'Elisa', 'Fábio'];
@@ -17,18 +18,19 @@ const PAPEIS = [
 
 /** Só para testar: cria 6 pessoas, se a sala estiver vazia, e escreve os papéis que faltam. */
 export async function preencherComExemplos(sync: Sincronizacao): Promise<void> {
-  if (Object.keys(sync.atual()?.jogadores ?? {}).length === 0) {
-    for (const [i, nome] of PESSOAS.entries()) {
-      const jogadorId = `exemplo${i + 1}`;
-      await sync.enviar({ tipo: 'entrar', jogadorId, nome, aparelhoUid: sync.uid });
+  const aparelhoUid = sync.uid();
+  if (Object.keys(sync.estado().sala?.jogadores ?? {}).length === 0) {
+    for (const nome of PESSOAS) {
+      await sync.enviar({ tipo: 'entrar', jogadorId: novoId(), nome, aparelhoUid });
     }
   }
-  const sala = sync.atual();
+  const { sala } = sync.estado();
   if (!sala) return;
   const opcoes = PAPEIS.filter((texto) => textoValido(sala, texto));
   let proximo = Math.floor(Math.random() * opcoes.length);
   for (const jogadorId of Object.keys(sala.jogadores)) {
     if (enviouPapeis(sala, jogadorId)) continue;
+    if (sala.jogadores[jogadorId]!.aparelhoUid !== aparelhoUid) continue;
     const textos = Array.from(
       { length: sala.config.papeisPorPessoa },
       () => opcoes[proximo++ % opcoes.length]!,

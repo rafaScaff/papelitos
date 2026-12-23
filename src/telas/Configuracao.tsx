@@ -4,8 +4,14 @@ import type { Config } from '../jogo';
 import { Botao, Tela } from './pecas';
 
 const MODOS = [
-  { modo: 'umCelular', titulo: 'Um celular só', texto: 'O aparelho passa de mão em mão.' },
-  { modo: 'cadaUm', titulo: 'Cada um no seu', texto: 'A palavra aparece só para quem dá as dicas.' },
+  {
+    modo: 'umCelular',
+    titulo: 'Um celular só',
+    texto: 'O aparelho passa de mão em mão.',
+    pronto: true,
+  },
+  // A etapa 4 implementa este modo e tira a trava.
+  { modo: 'cadaUm', titulo: 'Cada um no seu', texto: 'Chega na próxima etapa.', pronto: false },
 ] as const;
 
 function Linha(props: {
@@ -45,8 +51,19 @@ function Linha(props: {
   );
 }
 
-export function Configuracao(props: { aoVoltar: () => void; aoAbrir: (config: Config) => void }) {
+export function Configuracao(props: {
+  aoVoltar: () => void;
+  aoAbrir: (config: Config) => Promise<boolean>;
+}) {
   const [config, setConfig] = useState(CONFIG_PADRAO);
+  const [abrindo, setAbrindo] = useState(false);
+  const [falhou, setFalhou] = useState(false);
+  const abrir = async () => {
+    setFalhou(false);
+    setAbrindo(true);
+    setFalhou(!(await props.aoAbrir(config)));
+    setAbrindo(false);
+  };
   const mudar = (parte: Partial<Config>) => setConfig({ ...config, ...parte });
   const [t1, t2, t3] = config.tempos;
   return (
@@ -90,10 +107,11 @@ export function Configuracao(props: { aoVoltar: () => void; aoAbrir: (config: Co
       />
       <h2 className="titulo-modos">Na hora de jogar</h2>
       <div className="modos">
-        {MODOS.map(({ modo, titulo, texto }) => (
+        {MODOS.map(({ modo, titulo, texto, pronto }) => (
           <button
             key={modo}
             type="button"
+            disabled={!pronto}
             aria-pressed={config.modo === modo}
             onClick={() => mudar({ modo })}
           >
@@ -103,7 +121,12 @@ export function Configuracao(props: { aoVoltar: () => void; aoAbrir: (config: Co
         ))}
       </div>
       <div className="rodape">
-        <Botao aoTocar={() => props.aoAbrir(config)}>Abrir sala</Botao>
+        <p className="erro" role="alert">
+          {falhou && 'Não deu para abrir a sala. Confira a internet e tente de novo.'}
+        </p>
+        <Botao desativado={abrindo} aoTocar={() => void abrir()}>
+          {abrindo ? 'Abrindo…' : 'Abrir sala'}
+        </Botao>
       </div>
     </Tela>
   );

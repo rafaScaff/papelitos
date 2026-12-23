@@ -40,9 +40,12 @@ function paraComparar(texto: string): string {
   return texto.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
 }
 
-export function nomeEmUso(sala: Sala, nome: string): boolean {
+/** `exceto` é a própria pessoa, que pode manter o nome que já tem. */
+export function nomeEmUso(sala: Sala, nome: string, exceto?: string): boolean {
   const procurado = paraComparar(nome);
-  return Object.values(sala.jogadores).some((j) => paraComparar(j.nome) === procurado);
+  return Object.entries(sala.jogadores).some(
+    ([id, jogador]) => id !== exceto && paraComparar(jogador.nome) === procurado,
+  );
 }
 
 /**

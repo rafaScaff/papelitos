@@ -199,7 +199,9 @@ type Sala = {
 - **Código da sala:** 4 letras, sem as que se confundem, como I e O. Verifique se já está em uso. O QR code abre o endereço da sala diretamente.
 - **Regras de segurança:** exija autenticação e não permita listar salas, só abrir uma pelo código.
 - **Sigilo:** na V0, as palavras só ficam escondidas na interface. Alguém técnico poderia lê-las no tráfego, o que é aceitável entre amigos.
-- **Limpeza:** apague os dados da sala ao encerrá-la.
+- **Limpeza:** apague os dados da sala ao encerrá-la. Sem servidor, uma sala abandonada continua gravada, mas o código dela pode ser reaproveitado depois de 24 horas parada.
+- **Quem pode o quê:** o anfitrião organiza a sala e conduz a partida. Cada aparelho só vê e edita os papéis das pessoas cadastradas nele. As ações são conferidas em `jogo/permissoes.ts`, e o banco tem as próprias regras em `database.rules.json`.
+- **Rascunho:** o que a pessoa digita fica guardado na aba até o envio, porque trocar de aplicativo pode recarregar a página.
 
 ## 6. Testes obrigatórios das regras
 

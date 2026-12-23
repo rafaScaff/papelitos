@@ -28,12 +28,3 @@ export function Demais({ sala, agora }: { sala: Sala; agora: () => number }) {
     </Tela>
   );
 }
-
-/** O que os outros celulares mostram fora do turno. */
-export function Acompanhe() {
-  return (
-    <Tela fundo="neutro">
-      <h1 className="acompanhe">Acompanhe no celular do anfitrião</h1>
-    </Tela>
-  );
-}
