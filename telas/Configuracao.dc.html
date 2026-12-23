@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configuração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Patrick+Hand&display=swap">
+<style>
+body{margin:0}
+a{color:#16205B}a:hover{color:#2447C9}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px 24px 32px; background: #E6ECFA; color: #16205B; font-family: Gabarito, sans-serif; display: flex; flex-direction: column">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 44px; align-self: flex-start; font-size: 17px; color: #16205B">Voltar</a>
+<h1 style="margin: 4px 0 12px; font-size: 36px; line-height: 40px; font-weight: 800; letter-spacing: -0.5px">Como vai ser o jogo?</h1>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid #A9BAE8">
+<div style="font-size: 18px; line-height: 22px">{{row.label}}</div>
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" onClick="{{row.dec}}" aria-label="{{row.decLabel}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #FFFFFF; color: #16205B; font-size: 26px; line-height: 1; font-family: inherit; cursor: pointer">−</button>
+<div style="width: 58px; text-align: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{row.value}}</div>
+<button type="button" onClick="{{row.inc}}" aria-label="{{row.incLabel}}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #FFFFFF; color: #16205B; font-size: 26px; line-height: 1; font-family: inherit; cursor: pointer">+</button>
+</div>
+</div>
+</sc-for>
+<h2 style="margin: 24px 0 10px; font-size: 20px; line-height: 24px; font-weight: 700">Na hora de jogar</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="text-align: left; padding: 13px 16px; border: 3px solid {{m.border}}; border-radius: 14px; background: #FFFFFF; color: #16205B; font-family: inherit; cursor: pointer">
+<span style="display: block; font-size: 19px; line-height: 24px; font-weight: 700">{{m.title}}</span>
+<span style="display: block; font-size: 16px; line-height: 21px; color: #4A5288">{{m.text}}</span>
+</button>
+</sc-for>
+</div>
+<a href="Sala.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 64px; flex-shrink: 0; border-radius: 14px; background: #16205B; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none">Abrir sala</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { v: [5, 30, 30, 40, 50], mode: 0 };
+renderVals() {
+const defs = [['Papéis por pessoa', 1, 1, 10, ''], ['Máximo de letras', 5, 10, 60, ''], ['Tempo da descrição', 5, 10, 120, ' s'], ['Tempo de uma palavra', 5, 10, 120, ' s'], ['Tempo da mímica', 5, 10, 120, ' s']];
+const set = (i, n) => this.setState((s) => ({ v: s.v.map((x, j) => j === i ? Math.max(defs[i][2], Math.min(defs[i][3], x + n)) : x) }));
+const modes = [['Um celular só', 'O aparelho passa de mão em mão.'], ['Cada um no seu', 'A palavra aparece só para quem dá as dicas.']];
+return {
+rows: defs.map((d, i) => ({ label: d[0], value: this.state.v[i] + d[4], decLabel: 'Diminuir: ' + d[0], incLabel: 'Aumentar: ' + d[0], dec: () => set(i, -d[1]), inc: () => set(i, d[1]) })),
+modes: modes.map((m, i) => ({ title: m[0], text: m[1], on: this.state.mode === i, border: this.state.mode === i ? '#2447C9' : '#FFFFFF', pick: () => this.setState({ mode: i }) }))
+};
+}
+}
+</script>
+</body>
+</html>

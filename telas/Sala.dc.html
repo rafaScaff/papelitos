@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sala</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Patrick+Hand&display=swap">
+<style>
+body{margin:0}
+a{color:#16205B}a:hover{color:#2447C9}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 24px 32px; background: #E6ECFA; color: #16205B; font-family: Gabarito, sans-serif; display: flex; flex-direction: column">
+<div style="display: flex; gap: 20px; align-items: center">
+<svg role="img" aria-label="QR code da sala (ilustrativo)" viewBox="-2 -2 25 25" style="width: 156px; height: 156px; flex-shrink: 0; background: #FFFFFF"><path d="{{qr}}" fill="#16205B"></path></svg>
+<div>
+<h1 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 500">Leia o QR code para entrar</h1>
+<div style="margin-top: 10px; font-size: 16px; color: #4A5288">ou use o código</div>
+<div style="font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: 2px">KTZP</div>
+</div>
+</div>
+<div style="margin-top: 26px; display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 24px; line-height: 28px; font-weight: 700">6 jogadores</h2>
+<button type="button" style="height: 44px; padding: 0 14px; border: 2px solid #16205B; border-radius: 10px; background: #E6ECFA; color: #16205B; font-family: inherit; font-size: 17px; font-weight: 500; cursor: pointer">Sortear de novo</button>
+</div>
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFC72E; border-radius: 14px; padding: 14px 14px 6px">
+<div style="font-size: 20px; line-height: 24px; font-weight: 800">Time A</div>
+<sc-for list="{{a}}" as="p" hint-placeholder-count="3">
+<div style="padding: 9px 0"><div style="font-size: 19px; line-height: 23px; font-weight: 500">{{p.n}}</div><div style="font-size: 15px; line-height: 20px">{{p.s}}</div></div>
+</sc-for>
+</div>
+<div style="background: #2447C9; color: #FFFFFF; border-radius: 14px; padding: 14px 14px 6px">
+<div style="font-size: 20px; line-height: 24px; font-weight: 800">Time B</div>
+<sc-for list="{{b}}" as="p" hint-placeholder-count="3">
+<div style="padding: 9px 0"><div style="font-size: 19px; line-height: 23px; font-weight: 500">{{p.n}}</div><div style="font-size: 15px; line-height: 20px">{{p.s}}</div></div>
+</sc-for>
+</div>
+</div>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 21px; color: #4A5288">Toque em um nome para trocar de time.</p>
+<a href="Escrever.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; align-self: flex-start; font-size: 18px; font-weight: 500; color: #2447C9">Adicionar alguém sem celular</a>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<a href="Escrever.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 14px; border: 2px solid #16205B; box-sizing: border-box; color: #16205B; font-size: 20px; font-weight: 700; text-decoration: none">Escrever meus papéis</a>
+<a href="Preparacao.dc.html" style="display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 14px; background: #16205B; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none">Começar o jogo</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+let d = '', seed = 7;
+const box = (x, y, s) => 'M' + x + ' ' + y + 'h' + s + 'v' + s + 'h-' + s + 'z';
+for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+seed = (seed * 1103515245 + 12345) % 2147483648;
+const corner = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+if (!corner && (seed >> 16) % 2) d += box(x, y, 1);
+}
+[[0, 0], [14, 0], [0, 14]].forEach(([x, y]) => {
+d += 'M' + x + ' ' + y + 'h7v7h-7zM' + (x + 1) + ' ' + (y + 1) + 'v5h5v-5z' + box(x + 2, y + 2, 3);
+});
+return {
+qr: d,
+a: [{ n: 'Ana', s: 'Pronta' }, { n: 'Bruno', s: 'Pronto' }, { n: 'Carla', s: 'Escreveu 3 de 5' }],
+b: [{ n: 'Davi', s: 'Pronto' }, { n: 'Elisa', s: 'Escreveu 4 de 5' }, { n: 'Fábio', s: 'Pronto' }]
+};
+}
+}
+</script>
+</body>
+</html>
